@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 華語生詞視覺生成器</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:30px 15px;
+ font-family:"Microsoft JhengHei",sans-serif;
+ background:linear-gradient(135deg,#eaf5ff,#f5f8ff);
+ color:#26364a;
+}
+.container{
+ max-width:900px;margin:auto;padding:30px;
+ background:white;border-radius:20px;
+ box-shadow:0 8px 30px rgba(60,100,150,.12);
+}
+header{text-align:center;margin-bottom:28px}
+h1{color:#28649b}
+header p{color:#718096;line-height:1.7}
+.section{margin:22px 0}
+label{display:block;font-weight:bold;margin-bottom:9px;color:#345574}
+input,select,textarea{
+ width:100%;padding:12px;border:1px solid #d5e2ef;
+ border-radius:9px;font-size:15px;font-family:inherit;
+ background:#fbfdff;
+}
+textarea{min-height:90px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+button{
+ border:0;border-radius:9px;padding:13px 20px;
+ font-size:15px;font-weight:bold;cursor:pointer;margin:5px 5px 5px 0;
+}
+.primary{background:#367db8;color:white}
+.secondary{background:#e8f1fa;color:#315d83}
+button:hover{opacity:.85}
+#output{min-height:320px;background:#f7faff;line-height:1.8}
+.hint{font-size:13px;color:#8191a2;margin-top:6px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.container{padding:20px}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>AI 華語生詞視覺生成器</h1>
+<p>輸入華語生詞，自動產生圖片或影片生成提示詞，讓抽象詞彙變得更容易理解。</p>
+</header>
+
+<div class="grid">
+<div class="section">
+<label for="word">華語生詞 *</label>
+<input id="word" placeholder="例如：猶豫、搬家、打掃">
+</div>
+<div class="section">
+<label for="level">學習者程度</label>
+<select id="level">
+<option>A1 初級</option>
+<option selected>A2 初級</option>
+<option>B1 中級</option>
+<option>B2 中高級</option>
+</select>
+</div>
+<div class="section">
+<label for="type">視覺素材類型</label>
+<select id="type">
+<option value="image">教學圖片 Image</option>
+<option value="video">教學短影片 Video</option>
+</select>
+</div>
+<div class="section">
+<label for="style">視覺風格</label>
+<select id="style">
+<option>簡單卡通插畫</option>
+<option>寫實生活照片</option>
+<option>兒童繪本風格</option>
+<option>扁平化教育插畫</option>
+<option>3D 立體動畫風格</option>
+</select>
+</div>
+<div class="section">
+<label for="learner">學習者對象</label>
+<select id="learner">
+<option>兒童</option>
+<option selected>大學生</option>
+<option>成人</option>
+<option>日籍華語學習者</option>
+<option>其他語言背景學習者</option>
+</select>
+</div>
+<div class="section">
+<label for="scene">場景設定</label>
+<select id="scene">
+<option>日常生活情境</option>
+<option>學校情境</option>
+<option>家庭情境</option>
+<option>職場情境</option>
+<option>自由安排最適合的情境</option>
+</select>
+</div>
+</div>
+
+<div class="section">
+<label for="meaning">生詞意思或課本解釋</label>
+<textarea id="meaning" placeholder="例如：猶豫：不知道應該選擇哪一個，難以決定。"></textarea>
+</div>
+
+<div class="section">
+<label for="needs">其他需求</label>
+<textarea id="needs" placeholder="例如：畫面不要出現文字、人物表情要明顯、適合初級學習者。"></textarea>
+</div>
+
+<div class="section">
+<button class="primary" onclick="generate()">生成視覺提示詞</button>
+<button class="secondary" onclick="resetAll()">重新設定</button>
+</div>
+
+<div class="section">
+<label for="output">生成結果</label>
+<textarea id="output" placeholder="生成的英文提示詞會顯示在這裡。"></textarea>
+<div class="hint">本工具產生的是可複製的英文 Prompt，並不會直接生成圖片或影片。</div>
+</div>
+
+<button class="primary" onclick="copyText()">複製提示詞</button>
+<button class="secondary" onclick="downloadText()">下載 TXT</button>
+</div>
+
+<script>
+function generate(){
+ const word=document.getElementById("word").value.trim();
+ const level=document.getElementById("level").value;
+ const type=document.getElementById("type").value;
+ const style=document.getElementById("style").value;
+ const learner=document.getElementById("learner").value;
+ const scene=document.getElementById("scene").value;
+ const meaning=document.getElementById("meaning").value.trim();
+ const needs=document.getElementById("needs").value.trim();
+
+ if(!word){
+  alert("請先輸入華語生詞！");
+  return;
+ }
+
+ let prompt="";
+
+ if(type==="image"){
+  prompt=`Create a Chinese language teaching illustration for the vocabulary word "${word}".
+
+Vocabulary: ${word}
+Meaning: ${meaning || "Please interpret the vocabulary accurately and show its most common meaning."}
+Learner level: ${level}
+Target learners: ${learner}
+Scene: ${scene}
+Visual style: ${style}
+
+Image requirements:
+1. Show one clear and easy-to-understand situation that represents the vocabulary.
+2. Use expressive characters, actions, and objects to communicate the meaning.
+3. Make the context suitable for Chinese language learners.
+4. Keep the composition simple and avoid unnecessary background details.
+5. Do not include Chinese characters, English words, subtitles, labels, or watermarks.
+6. Make the main action or meaning visually obvious.
+7. Use a clean educational composition with clear focal points.
+
+Additional requirements: ${needs || "No additional requirements."}
+
+The final image should help learners understand the vocabulary through visual context without relying on translation.`;
+ }else{
+  prompt=`Create a short educational video for teaching the Chinese vocabulary word "${word}".
+
+Vocabulary: ${word}
+Meaning: ${meaning || "Please interpret the vocabulary accurately and show its most common meaning."}
+Learner level: ${level}
+Target learners: ${learner}
+Scene: ${scene}
+Visual style: ${style}
+
+Video requirements:
+1. Duration: approximately 5 to 10 seconds.
+2. Show a clear everyday situation that demonstrates the vocabulary.
+3. Include natural character movements and expressive facial expressions.
+4. Make the key action easy to recognize.
+5. Use a simple beginning, main action, and ending.
+6. Avoid fast camera movements and complicated scene changes.
+7. Do not include subtitles, text, Chinese characters, or watermarks.
+8. Use a visual style suitable for educational materials.
+
+Additional requirements: ${needs || "No additional requirements."}
+
+The video should help Chinese language learners understand the vocabulary through context and visual actions.`;
+ }
+
+ document.getElementById("output").value=prompt;
+}
+
+function copyText(){
+ const output=document.getElementById("output");
+ if(!output.value.trim()){alert("請先生成提示詞！");return;}
+ output.select();
+ document.execCommand("copy");
+ alert("提示詞已複製！");
+}
+
+function downloadText(){
+ const content=document.getElementById("output").value;
+ if(!content.trim()){alert("請先生成提示詞！");return;}
+ const blob=new Blob([content],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="華語生詞視覺生成提示詞.txt";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function resetAll(){
+ document.getElementById("word").value="";
+ document.getElementById("level").value="A2 初級";
+ document.getElementById("type").value="image";
+ document.getElementById("style").value="簡單卡通插畫";
+ document.getElementById("learner").value="大學生";
+ document.getElementById("scene").value="日常生活情境";
+ document.getElementById("meaning").value="";
+ document.getElementById("needs").value="";
+ document.getElementById("output").value="";
+}
+</script>
+</body>
+</html>

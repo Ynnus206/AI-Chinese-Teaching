@@ -1,0 +1,348 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI華語課堂活動與教學流程設計器</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f1f6fa;color:#293b48;
+ font-family:"Microsoft JhengHei",sans-serif;line-height:1.7
+}
+header{
+ background:linear-gradient(135deg,#477e9e,#8bb9c9);
+ color:white;text-align:center;padding:38px 18px
+}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0}
+main{max-width:1050px;margin:25px auto;padding:0 16px}
+.card{
+ background:white;padding:24px;border-radius:15px;
+ margin-bottom:20px;box-shadow:0 4px 15px #243b4b12
+}
+h2{font-size:21px;color:#477e9e;margin-top:0}
+.grid{
+ display:grid;grid-template-columns:1fr 1fr;gap:15px
+}
+label{display:block;font-weight:bold;margin-bottom:5px}
+input,select,textarea{
+ width:100%;padding:11px;border:1px solid #cbd9e2;
+ border-radius:8px;font-size:15px;background:white
+}
+textarea{min-height:85px;resize:vertical}
+button{
+ background:#477e9e;color:white;border:0;border-radius:8px;
+ padding:11px 18px;font-size:15px;cursor:pointer;margin:6px 5px 6px 0
+}
+button:hover{background:#315f7b}
+.secondary{background:#7895a5}
+.result{
+ background:#f4f8fb;border:1px solid #dce8ee;
+ border-radius:12px;padding:20px;margin-top:16px
+}
+.stage{
+ background:white;border-left:5px solid #83b6c9;
+ padding:13px 16px;margin:12px 0;border-radius:7px
+}
+.stage h3{margin:0 0 7px;color:#477e9e}
+.small{font-size:13px;color:#718491}
+footer{text-align:center;padding:20px;color:#718491}
+@media(max-width:650px){.grid{grid-template-columns:1fr}header h1{font-size:23px}.card{padding:17px}}
+@media print{header,button,footer{display:none!important}body{background:white}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>AI 華語課堂活動與教學流程設計器</h1>
+<p>從教學目標出發，規劃完整的華語課堂活動。</p>
+</header>
+
+<main>
+
+<section class="card">
+<h2>一、輸入課程基本資料</h2>
+<div class="grid">
+<div>
+<label>課程主題</label>
+<input id="topic" placeholder="例如：我的週末生活">
+</div>
+<div>
+<label>學生程度</label>
+<select id="level">
+<option>A1 初級入門</option>
+<option>A2 初級</option>
+<option>B1 中級</option>
+<option>B2 中高級</option>
+<option>C1 高級</option>
+</select>
+</div>
+<div>
+<label>學習者類型</label>
+<select id="learner">
+<option>日本學生</option>
+<option>韓國學生</option>
+<option>歐美學生</option>
+<option>成人華語學習者</option>
+<option>兒童華語學習者</option>
+<option>其他</option>
+</select>
+</div>
+<div>
+<label>課程時間</label>
+<select id="duration">
+<option>30 分鐘</option>
+<option>45 分鐘</option>
+<option>50 分鐘</option>
+<option>60 分鐘</option>
+<option>90 分鐘</option>
+<option>120 分鐘</option>
+</select>
+</div>
+<div>
+<label>教學方式</label>
+<select id="method">
+<option>溝通式教學法 Communicative Language Teaching</option>
+<option>直接教學法 Direct Method</option>
+<option>聽說教學法 Audio-Lingual Method</option>
+<option>任務型教學 Task-Based Language Teaching</option>
+<option>混合式教學</option>
+</select>
+</div>
+<div>
+<label>課堂人數</label>
+<select id="students">
+<option>一對一</option>
+<option>2–5 人</option>
+<option>6–10 人</option>
+<option>11–20 人</option>
+<option>20 人以上</option>
+</select>
+</div>
+</div>
+
+<div style="margin-top:15px">
+<label>教學目標</label>
+<textarea id="goal" placeholder="例如：學生能夠使用「打算」表達未來計畫。"></textarea>
+</div>
+
+<div style="margin-top:15px">
+<label>本課程重點（生詞、語法或句型）</label>
+<textarea id="content" placeholder="例如：週末、打算、計畫、你週末打算做什麼？"></textarea>
+</div>
+
+<div style="margin-top:15px">
+<label>學生可能遇到的困難</label>
+<textarea id="difficulty" placeholder="例如：學生容易混淆相似語法，或不敢主動開口。"></textarea>
+</div>
+
+<div style="margin-top:15px">
+<label>其他教學需求</label>
+<textarea id="extra" placeholder="例如：希望加入遊戲、分組活動、聽力練習或生活情境。"></textarea>
+</div>
+
+<button onclick="generatePlan()">產生教學流程</button>
+<button class="secondary" onclick="clearAll()">清空資料</button>
+</section>
+
+<section class="card">
+<h2>二、課堂教學流程</h2>
+<p>系統會根據輸入的課程時間與教學目標，安排五個教學階段。</p>
+<div id="planResult" class="result">
+尚未產生教學流程，請先填寫上方課程資料。
+</div>
+</section>
+
+<section class="card">
+<h2>三、AI 教學設計提示詞</h2>
+<p>將課程資料整理成完整提示詞，可複製到 ChatGPT 等 AI 工具，進一步產生詳細教案。</p>
+<div id="promptResult" class="result">請先產生教學流程。</div>
+<button onclick="copyPrompt()">複製 AI 提示詞</button>
+<button class="secondary" onclick="downloadPrompt()">下載 TXT</button>
+</section>
+
+<section class="card">
+<h2>四、教學設計理念</h2>
+<p>本工具以學習者為中心，將課堂分成五個階段，讓教師能夠依照學生程度及學習需求安排教學活動。</p>
+<ul>
+<li><b>暖身 Warm-up：</b>引起學生動機，連結生活經驗。</li>
+<li><b>呈現 Presentation：</b>介紹本課程的生詞、語法或句型。</li>
+<li><b>操練 Practice：</b>透過練習活動熟悉語言內容。</li>
+<li><b>應用 Production：</b>讓學生在實際情境中使用所學內容。</li>
+<li><b>總結 Review：</b>複習課程重點並檢查學習成果。</li>
+</ul>
+<p class="small">注意：系統提供的是初步教學規劃與 AI 提示詞，實際教學內容仍需由教師依照教材及學生表現調整。</p>
+</section>
+
+</main>
+
+<footer>華語教學輔助工具｜課堂活動與教學流程設計</footer>
+
+<script>
+let savedPrompt="";
+
+function val(id){
+ return document.getElementById(id).value.trim();
+}
+
+function generatePlan(){
+ const topic=val("topic");
+ const level=val("level");
+ const learner=val("learner");
+ const duration=val("duration");
+ const method=val("method");
+ const students=val("students");
+ const goal=val("goal");
+ const content=val("content");
+ const difficulty=val("difficulty");
+ const extra=val("extra");
+
+ if(!topic||!goal){
+  alert("請至少填寫課程主題與教學目標！");
+  return;
+ }
+
+ const minutes=parseInt(duration);
+ const times=[
+  Math.round(minutes*0.1),
+  Math.round(minutes*0.25),
+  Math.round(minutes*0.3),
+  Math.round(minutes*0.25),
+  minutes-Math.round(minutes*0.1)-Math.round(minutes*0.25)-Math.round(minutes*0.3)-Math.round(minutes*0.25)
+ ];
+
+ const stages=[
+  {
+   name:"1. 暖身 Warm-up",
+   time:times[0],
+   purpose:"引起學生學習動機，連結生活經驗。",
+   activity:"教師透過圖片、問題或生活情境引導學生分享相關經驗。"
+  },
+  {
+   name:"2. 呈現 Presentation",
+   time:times[1],
+   purpose:"介紹本課程的重要語言知識。",
+   activity:"教師利用圖片、例句及情境說明生詞、語法或句型，並確認學生理解。"
+  },
+  {
+   name:"3. 操練 Practice",
+   time:times[2],
+   purpose:"協助學生熟悉本課程的語言內容。",
+   activity:"安排替換練習、配對、聽力辨識或句型練習，讓學生反覆使用目標語言。"
+  },
+  {
+   name:"4. 應用 Production",
+   time:times[3],
+   purpose:"讓學生在實際溝通情境中使用所學內容。",
+   activity:"設計角色扮演、訪問、資訊差活動或情境對話。"
+  },
+  {
+   name:"5. 總結 Review",
+   time:times[4],
+   purpose:"確認學生的學習成果並複習課程重點。",
+   activity:"教師帶領學生回顧重點，透過簡短問答或小測驗檢查理解程度。"
+  }
+ ];
+
+ let html="<h3>課程："+topic+"</h3>";
+ html+="<p><b>程度：</b>"+level+"　<b>學習者：</b>"+learner+"</p>";
+ html+="<p><b>總時間：</b>"+duration+"　<b>教學方式：</b>"+method+"</p>";
+ html+="<p><b>教學目標：</b>"+escapeHTML(goal)+"</p>";
+
+ stages.forEach(s=>{
+  html+="<div class='stage'>";
+  html+="<h3>"+s.name+"（"+s.time+" 分鐘）</h3>";
+  html+="<p><b>教學目的：</b>"+s.purpose+"</p>";
+  html+="<p><b>活動建議：</b>"+s.activity+"</p>";
+  html+="</div>";
+ });
+
+ document.getElementById("planResult").innerHTML=html;
+
+ savedPrompt=
+`你是一位專業的華語教師與教案設計者。請根據以下資料設計一份完整且適合學習者的華語教案。
+
+【課程基本資料】
+課程主題：${topic}
+學生程度：${level}
+學習者類型：${learner}
+課程時間：${duration}
+教學方式：${method}
+課堂人數：${students}
+
+【教學目標】
+${goal}
+
+【教學重點】
+${content||"未指定"}
+
+【學生可能遇到的困難】
+${difficulty||"未指定"}
+
+【其他需求】
+${extra||"未指定"}
+
+【教案設計要求】
+請依照以下五個階段安排教學：
+1. 暖身 Warm-up
+2. 呈現 Presentation
+3. 操練 Practice
+4. 應用 Production
+5. 總結 Review
+
+每個階段請列出：
+- 教學時間
+- 教學目標
+- 教師的教學步驟
+- 學生的學習活動
+- 所需教材或教具
+- 評量方式
+
+請確保活動符合學生程度、課程時間及教學目標，並針對學生可能遇到的困難提出具體解決方式。最後請提供完整的時間分配表。`;
+
+ document.getElementById("promptResult").textContent=savedPrompt;
+}
+
+function escapeHTML(text){
+ return text.replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+ });
+}
+
+function copyPrompt(){
+ if(!savedPrompt){
+  alert("請先產生教學流程！");
+  return;
+ }
+ navigator.clipboard.writeText(savedPrompt)
+ .then(()=>alert("AI 提示詞已複製！"))
+ .catch(()=>alert("複製功能暫時無法使用，請手動選取文字。"));
+}
+
+function downloadPrompt(){
+ if(!savedPrompt){
+  alert("請先產生教學流程！");
+  return;
+ }
+ const blob=new Blob([savedPrompt],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="華語教學流程提示詞.txt";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function clearAll(){
+ ["topic","goal","content","difficulty","extra"].forEach(id=>{
+  document.getElementById(id).value="";
+ });
+ document.getElementById("planResult").innerHTML="尚未產生教學流程，請先填寫上方課程資料。";
+ document.getElementById("promptResult").textContent="請先產生教學流程。";
+ savedPrompt="";
+}
+</script>
+</body>
+</html>

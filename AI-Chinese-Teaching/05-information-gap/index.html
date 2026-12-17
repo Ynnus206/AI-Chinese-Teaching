@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Gap 華語資訊差工作單生成器</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:30px 15px;
+ font-family:"Microsoft JhengHei",sans-serif;
+ background:linear-gradient(135deg,#eaf5ff,#f5f8ff);
+ color:#26364a;
+}
+.container{
+ max-width:950px;margin:auto;padding:30px;
+ background:white;border-radius:20px;
+ box-shadow:0 8px 30px rgba(60,100,150,.12);
+}
+header{text-align:center;margin-bottom:28px}
+h1{color:#28649b}
+header p{color:#718096;line-height:1.7}
+.section{margin:22px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+label{display:block;font-weight:bold;margin-bottom:9px;color:#345574}
+input,select,textarea{
+ width:100%;padding:12px;border:1px solid #d5e2ef;
+ border-radius:9px;font-size:15px;font-family:inherit;
+ background:#fbfdff;
+}
+textarea{min-height:90px;resize:vertical}
+button{
+ border:0;border-radius:9px;padding:13px 20px;
+ font-size:15px;font-weight:bold;cursor:pointer;margin:5px 5px 5px 0;
+}
+.primary{background:#367db8;color:white}
+.secondary{background:#e8f1fa;color:#315d83}
+button:hover{opacity:.85}
+#output{min-height:430px;background:#f7faff;line-height:1.8}
+.hint{font-size:13px;color:#8191a2;margin-top:6px}
+@media(max-width:650px){
+ .grid{grid-template-columns:1fr}
+ .container{padding:20px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>Information Gap 工作單生成器</h1>
+<p>設計資訊差活動，讓學生透過華語提問與回答，完成雙人溝通任務。</p>
+</header>
+
+<div class="grid">
+<div class="section">
+<label for="topic">活動主題 *</label>
+<input id="topic" placeholder="例如：安排週末旅行">
+</div>
+<div class="section">
+<label for="level">學習者程度</label>
+<select id="level">
+<option>A1 初級</option>
+<option selected>A2 初級</option>
+<option>B1 中級</option>
+<option>B2 中高級</option>
+</select>
+</div>
+<div class="section">
+<label for="age">學習者對象</label>
+<select id="age">
+<option>兒童</option>
+<option selected>大學生</option>
+<option>成人</option>
+<option>日籍華語學習者</option>
+<option>其他語言背景學習者</option>
+</select>
+</div>
+<div class="section">
+<label for="time">活動時間</label>
+<select id="time">
+<option>10 分鐘</option>
+<option selected>15 分鐘</option>
+<option>20 分鐘</option>
+<option>30 分鐘</option>
+</select>
+</div>
+</div>
+
+<div class="section">
+<label for="grammar">指定語法或句型</label>
+<textarea id="grammar" placeholder="例如：你幾點有空？、我們可以……、因為……所以……"></textarea>
+</div>
+
+<div class="section">
+<label for="vocab">指定生詞</label>
+<textarea id="vocab" placeholder="例如：週末、時間、地點、餐廳、交通"></textarea>
+</div>
+
+<div class="section">
+<label for="situation">活動情境與任務</label>
+<textarea id="situation" placeholder="例如：A 和 B 想安排週末旅行，但兩人各自只有部分行程資訊，需要互相詢問才能完成計畫。"></textarea>
+</div>
+
+<div class="section">
+<label for="needs">其他設計需求</label>
+<textarea id="needs" placeholder="例如：適合初級學生、句子簡單、需要表格、每人至少提問五次。"></textarea>
+</div>
+
+<div class="section">
+<button class="primary" onclick="generate()">生成資訊差工作單</button>
+<button class="secondary" onclick="resetAll()">重新設定</button>
+</div>
+
+<div class="section">
+<label for="output">生成結果</label>
+<textarea id="output" placeholder="按下生成按鈕後，A、B 學生的工作單會顯示在這裡。"></textarea>
+<div class="hint">本工具產生可編輯的工作單文字，可複製到 Word 或其他文件中列印。</div>
+</div>
+
+<button class="primary" onclick="copyText()">複製工作單</button>
+<button class="secondary" onclick="downloadText()">下載 TXT</button>
+</div>
+
+<script>
+function generate(){
+ const topic=document.getElementById("topic").value.trim();
+ const level=document.getElementById("level").value;
+ const age=document.getElementById("age").value;
+ const time=document.getElementById("time").value;
+ const grammar=document.getElementById("grammar").value.trim();
+ const vocab=document.getElementById("vocab").value.trim();
+ const situation=document.getElementById("situation").value.trim();
+ const needs=document.getElementById("needs").value.trim();
+
+ if(!topic){
+  alert("請先輸入活動主題！");
+  return;
+ }
+
+ const prompt=`你是一位專業的華語教師與任務型語言教學設計者。
+
+請設計一份 Information Gap（資訊差）雙人溝通活動工作單。
+
+【活動基本資料】
+活動主題：${topic}
+學習者程度：${level}
+學習者對象：${age}
+活動時間：${time}
+
+【指定語法】
+${grammar || "請依照活動主題設計適合程度的句型。"}
+
+【指定生詞】
+${vocab || "請提供符合程度的實用生詞。"}
+
+【活動情境】
+${situation || "請自行設計具有真實溝通目的的生活情境。"}
+
+【其他需求】
+${needs || "使用簡單、自然且符合學習者程度的華語。"}
+
+【工作單設計要求】
+
+一、活動目標
+說明學生完成活動後應具備的溝通能力。
+
+二、活動說明
+清楚說明兩位學生如何進行活動，以及最後要完成什麼任務。
+
+三、學生 A 工作單
+提供學生 A 所需的部分資訊，並保留必須向學生 B 詢問的空格。
+
+四、學生 B 工作單
+提供與 A 不同但互補的資訊，並保留必須向學生 A 詢問的空格。
+
+五、溝通句型
+提供可以直接使用的提問句、回答句及確認資訊的句型。
+
+六、完成任務
+設計一個必須透過雙方交換資訊才能完成的成果，例如行程表、時間表或資料表。
+
+七、教師使用說明
+提供活動流程、分組方式、教學提醒及評量重點。
+
+【重要原則】
+1. A 與 B 必須持有不同且互補的資訊。
+2. 不可以讓任何一位學生單獨取得全部答案。
+3. 必須設計真實的資訊交換需求，而不是單純填空。
+4. 問題與答案必須符合指定程度。
+5. 指定語法與生詞應自然出現在溝通任務中。
+6. 工作單版面要清楚，方便教師列印及學生使用。
+7. 最後附上教師參考答案，並與學生工作單分開呈現。
+
+請產生完整、可以直接用於華語課堂的雙人資訊差活動工作單。`;
+
+ document.getElementById("output").value=prompt;
+}
+
+function copyText(){
+ const output=document.getElementById("output");
+ if(!output.value.trim()){
+  alert("請先生成工作單！");
+  return;
+ }
+ output.select();
+ document.execCommand("copy");
+ alert("工作單提示詞已複製！");
+}
+
+function downloadText(){
+ const content=document.getElementById("output").value;
+ if(!content.trim()){
+  alert("請先生成工作單！");
+  return;
+ }
+ const blob=new Blob([content],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="Information-Gap華語工作單.txt";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function resetAll(){
+ document.getElementById("topic").value="";
+ document.getElementById("level").value="A2 初級";
+ document.getElementById("age").value="大學生";
+ document.getElementById("time").value="15 分鐘";
+ document.getElementById("grammar").value="";
+ document.getElementById("vocab").value="";
+ document.getElementById("situation").value="";
+ document.getElementById("needs").value="";
+ document.getElementById("output").value="";
+}
+</script>
+</body>
+</html>

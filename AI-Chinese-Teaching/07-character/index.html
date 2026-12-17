@@ -1,0 +1,366 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語漢字教學與練習工具</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:"Microsoft JhengHei",sans-serif;
+ background:#f1f6fa;color:#263746;line-height:1.7
+}
+header{
+ background:linear-gradient(135deg,#477e9e,#83b6c9);
+ color:white;text-align:center;padding:35px 18px
+}
+header h1{margin:0;font-size:28px}
+header p{margin:8px 0 0}
+main{max-width:1050px;margin:25px auto;padding:0 16px}
+.card{
+ background:white;border-radius:15px;padding:24px;
+ margin-bottom:20px;box-shadow:0 4px 15px #243b4b12
+}
+h2{color:#477e9e;margin-top:0;font-size:21px}
+.grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px
+}
+label{display:block;font-weight:bold;margin-bottom:5px}
+input,textarea,select{
+ width:100%;padding:11px;border:1px solid #cbd9e2;
+ border-radius:8px;font-size:15px;background:#fff
+}
+textarea{min-height:75px;resize:vertical}
+button{
+ border:0;border-radius:8px;padding:11px 18px;
+ background:#477e9e;color:white;font-size:15px;
+ cursor:pointer;margin:5px 5px 5px 0
+}
+button:hover{background:#315f7b}
+button.secondary{background:#7895a5}
+button.light{background:#e7f0f5;color:#315f7b}
+.result{
+ background:#f4f8fb;border-radius:12px;padding:18px;
+ margin-top:15px;border:1px solid #dce8ee
+}
+.character{
+ font-size:85px;color:#477e9e;text-align:center;
+ line-height:1.4;font-weight:bold
+}
+.pinyin{text-align:center;font-size:22px;color:#607d8b}
+.word{text-align:center;font-size:19px;margin-top:8px}
+.info{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:10px;margin-top:15px
+}
+.info div{background:white;padding:10px;border-radius:8px}
+.quiz-option{
+ display:block;width:100%;text-align:left;
+ background:#eaf2f7;color:#263746;margin:8px 0
+}
+.quiz-option:hover{background:#d4e6f0}
+.feedback{font-weight:bold;margin-top:12px}
+.small{font-size:13px;color:#718491}
+footer{text-align:center;color:#718491;padding:20px}
+@media(max-width:650px){
+ .grid,.info{grid-template-columns:1fr}
+ header h1{font-size:23px}
+ .card{padding:17px}
+}
+@media print{
+ header,button,.no-print,footer{display:none!important}
+ body{background:white}
+ .card{box-shadow:none;border:1px solid #ddd}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>華語漢字教學與練習工具</h1>
+<p>從漢字認識、字義理解到實際練習，建立完整的學習過程。</p>
+</header>
+
+<main>
+
+<section class="card">
+<h2>一、建立漢字學習資料</h2>
+<p>教師可以輸入漢字相關資料，製作專屬的漢字學習卡。</p>
+
+<div class="grid">
+<div>
+<label>漢字</label>
+<input id="character" placeholder="例如：學">
+</div>
+<div>
+<label>Hanyu Pinyin</label>
+<input id="pinyin" placeholder="例如：xué">
+</div>
+<div>
+<label>字義</label>
+<input id="meaning" placeholder="例如：學習、學問">
+</div>
+<div>
+<label>部首</label>
+<input id="radical" placeholder="例如：子">
+</div>
+<div>
+<label>筆畫數</label>
+<input id="strokes" type="number" min="1" placeholder="例如：16">
+</div>
+<div>
+<label>漢字結構</label>
+<select id="structure">
+<option value="">請選擇</option>
+<option>上下結構</option>
+<option>左右結構</option>
+<option>左中右結構</option>
+<option>上中下結構</option>
+<option>獨體字</option>
+<option>半包圍結構</option>
+<option>全包圍結構</option>
+</select>
+</div>
+</div>
+
+<div style="margin-top:15px">
+<label>相關詞語</label>
+<input id="words" placeholder="例如：學生、學校、學習">
+</div>
+<div style="margin-top:15px">
+<label>例句</label>
+<textarea id="sentence" placeholder="例如：我每天在學校學中文。"></textarea>
+</div>
+
+<button onclick="createCard()">製作漢字學習卡</button>
+<button class="secondary" onclick="clearForm()">清空資料</button>
+
+<div id="cardResult" class="result" style="display:none">
+<h2 style="text-align:center">漢字學習卡</h2>
+<div class="character" id="showCharacter"></div>
+<div class="pinyin" id="showPinyin"></div>
+<div class="word" id="showMeaning"></div>
+<div class="info">
+<div><b>部首：</b><span id="showRadical"></span></div>
+<div><b>筆畫數：</b><span id="showStrokes"></span></div>
+<div><b>漢字結構：</b><span id="showStructure"></span></div>
+<div><b>相關詞語：</b><span id="showWords"></span></div>
+</div>
+<p><b>例句：</b><span id="showSentence"></span></p>
+<div class="no-print">
+<button onclick="speakCharacter()">播放漢字發音</button>
+<button class="secondary" onclick="window.print()">列印學習卡</button>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2>二、漢字練習題</h2>
+<p>根據教師輸入的漢字資料，自動產生練習題，幫助學生複習。</p>
+<button onclick="generatePractice()">產生練習題</button>
+<div id="practiceResult" class="result" style="display:none"></div>
+</section>
+
+<section class="card">
+<h2>三、漢字辨識小測驗</h2>
+<p>選擇正確的漢字意思，檢查自己是否理解字義。</p>
+<div id="quizArea" class="result">
+<p>請先建立漢字學習卡，再開始測驗。</p>
+</div>
+<button onclick="startQuiz()">開始測驗／重新測驗</button>
+</section>
+
+<section class="card">
+<h2>四、教學使用說明</h2>
+<ul>
+<li>教師輸入漢字、拼音、字義及相關資料。</li>
+<li>系統自動整理成漢字學習卡。</li>
+<li>學生透過學習卡認識漢字的基本資訊。</li>
+<li>系統依照輸入內容產生填空練習。</li>
+<li>學生可以進行漢字辨識測驗，檢查學習成果。</li>
+</ul>
+<p class="small">注意：本工具依據教師輸入的資料製作內容，不會自動查證漢字的部首、筆畫或讀音。請教師先確認資料正確性。</p>
+</section>
+
+</main>
+
+<footer>華語教學輔助工具｜漢字學習與練習</footer>
+
+<script>
+let currentData = null;
+let quizIndex = 0;
+let quizScore = 0;
+let quizQuestions = [];
+
+function getData(){
+ const data = {
+  character:document.getElementById("character").value.trim(),
+  pinyin:document.getElementById("pinyin").value.trim(),
+  meaning:document.getElementById("meaning").value.trim(),
+  radical:document.getElementById("radical").value.trim(),
+  strokes:document.getElementById("strokes").value.trim(),
+  structure:document.getElementById("structure").value,
+  words:document.getElementById("words").value.trim(),
+  sentence:document.getElementById("sentence").value.trim()
+ };
+ return data;
+}
+
+function createCard(){
+ const d=getData();
+ if(!d.character || !d.pinyin || !d.meaning){
+  alert("請至少填寫漢字、拼音及字義！");
+  return;
+ }
+ currentData=d;
+
+ document.getElementById("showCharacter").textContent=d.character;
+ document.getElementById("showPinyin").textContent=d.pinyin;
+ document.getElementById("showMeaning").textContent=d.meaning;
+ document.getElementById("showRadical").textContent=d.radical||"未填寫";
+ document.getElementById("showStrokes").textContent=d.strokes?d.strokes+" 畫":"未填寫";
+ document.getElementById("showStructure").textContent=d.structure||"未填寫";
+ document.getElementById("showWords").textContent=d.words||"未填寫";
+ document.getElementById("showSentence").textContent=d.sentence||"未填寫";
+
+ document.getElementById("cardResult").style.display="block";
+ document.getElementById("practiceResult").style.display="none";
+ document.getElementById("quizArea").innerHTML="<p>資料已建立，可以開始漢字測驗。</p>";
+}
+
+function clearForm(){
+ ["character","pinyin","meaning","radical","strokes","words","sentence"].forEach(id=>{
+  document.getElementById(id).value="";
+ });
+ document.getElementById("structure").value="";
+ document.getElementById("cardResult").style.display="none";
+ document.getElementById("practiceResult").style.display="none";
+ currentData=null;
+ document.getElementById("quizArea").innerHTML="<p>請先建立漢字學習卡，再開始測驗。</p>";
+}
+
+function speakCharacter(){
+ if(!currentData)return;
+ if(!("speechSynthesis" in window)){
+  alert("目前瀏覽器不支援語音播放。");
+  return;
+ }
+ const utterance=new SpeechSynthesisUtterance(currentData.character);
+ utterance.lang="zh-TW";
+ utterance.rate=0.8;
+ speechSynthesis.cancel();
+ speechSynthesis.speak(utterance);
+}
+
+function generatePractice(){
+ if(!currentData){
+  alert("請先建立漢字學習卡！");
+  return;
+ }
+ const d=currentData;
+ const questions=[
+  "請寫出「"+d.meaning+"」所代表的漢字：＿＿＿＿",
+  "「"+d.character+"」的 Hanyu Pinyin 是什麼？＿＿＿＿",
+  "「"+d.character+"」的部首是什麼？＿＿＿＿",
+  "「"+d.character+"」共有幾畫？＿＿＿＿",
+  "請用「"+d.character+"」造一個詞語：＿＿＿＿"
+ ];
+ const answers=[
+  d.character,
+  d.pinyin,
+  d.radical||"教師自行補充",
+  d.strokes?d.strokes+"畫":"教師自行補充",
+  d.words||"教師自行補充"
+ ];
+ let html="<h3>漢字練習單</h3>";
+ questions.forEach((q,i)=>{
+  html+="<p><b>"+(i+1)+". "+q+"</b></p>";
+  html+="<p>答案：________________________</p>";
+ });
+ html+="<hr><h3>教師參考答案</h3>";
+ answers.forEach((a,i)=>{
+  html+="<p>"+(i+1)+". "+a+"</p>";
+ });
+ html+="<button onclick='window.print()'>列印練習單</button>";
+ document.getElementById("practiceResult").innerHTML=html;
+ document.getElementById("practiceResult").style.display="block";
+}
+
+function startQuiz(){
+ if(!currentData){
+  alert("請先建立漢字學習卡！");
+  return;
+ }
+ const d=currentData;
+ quizIndex=0;
+ quizScore=0;
+ quizQuestions=[
+  {
+   question:"「"+d.character+"」的意思是什麼？",
+   options:[d.meaning,"教師自行補充的其他意思","不知道"],
+   answer:0
+  },
+  {
+   question:"「"+d.character+"」的拼音是什麼？",
+   options:[d.pinyin,"教師自行補充的其他拼音","不知道"],
+   answer:0
+  },
+  {
+   question:"「"+d.character+"」的部首是什麼？",
+   options:[d.radical||"未提供","教師自行補充的其他部首","不知道"],
+   answer:0
+  }
+ ];
+ quizQuestions.forEach(q=>{
+  for(let i=q.options.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [q.options[i],q.options[j]]=[q.options[j],q.options[i]];
+  }
+  q.answer=q.options.indexOf(q.options.find(x=>x===q.options[q.answer]));
+ });
+ // 將正確答案固定在第一個選項，避免選項位置混亂
+ quizQuestions=[
+  {question:"「"+d.character+"」的意思是什麼？",options:[d.meaning,"教師自行補充的其他意思","不知道"],answer:0},
+  {question:"「"+d.character+"」的拼音是什麼？",options:[d.pinyin,"教師自行補充的其他拼音","不知道"],answer:0},
+  {question:"「"+d.character+"」的部首是什麼？",options:[d.radical||"未提供","教師自行補充的其他部首","不知道"],answer:0}
+ ];
+ showQuestion();
+}
+
+function showQuestion(){
+ const area=document.getElementById("quizArea");
+ if(quizIndex>=quizQuestions.length){
+  area.innerHTML="<h3>測驗完成！</h3><p>你的得分："+quizScore+" / "+quizQuestions.length+"</p><p>"+(quizScore===3?"太好了！你已經掌握這個漢字。":"再複習一次漢字學習卡，會更熟悉喔！")+"</p>";
+  return;
+ }
+ const q=quizQuestions[quizIndex];
+ let html="<h3>第 "+(quizIndex+1)+" 題 / "+quizQuestions.length+" 題</h3>";
+ html+="<p><b>"+q.question+"</b></p>";
+ q.options.forEach((option,i)=>{
+  html+="<button class='quiz-option' onclick='answerQuestion("+i+")'>"+option+"</button>";
+ });
+ html+="<p class='small'>目前答對："+quizScore+" 題</p>";
+ area.innerHTML=html;
+}
+
+function answerQuestion(index){
+ const q=quizQuestions[quizIndex];
+ const area=document.getElementById("quizArea");
+ if(index===q.answer){
+  quizScore++;
+  area.innerHTML="<p class='feedback' style='color:green'>答對了！做得很好！</p>";
+ }else{
+  area.innerHTML="<p class='feedback' style='color:#b44'>再接再厲！正確答案是："+q.options[q.answer]+"</p>";
+ }
+ quizIndex++;
+ const button=document.createElement("button");
+ button.textContent=quizIndex>=quizQuestions.length?"查看測驗結果":"下一題";
+ button.onclick=showQuestion;
+ area.appendChild(button);
+}
+</script>
+
+</body>
+</html>
+

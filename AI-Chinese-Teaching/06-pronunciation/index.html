@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語發音診斷與練習</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:25px 15px;font-family:"Microsoft JhengHei",sans-serif;background:linear-gradient(135deg,#eaf5ff,#f5f8ff);color:#26364a}
+.container{max-width:950px;margin:auto;padding:30px;background:white;border-radius:20px;box-shadow:0 8px 30px rgba(60,100,150,.12)}
+header{text-align:center;margin-bottom:25px}
+h1{color:#28649b}
+header p{color:#718096;line-height:1.7}
+.section{margin:25px 0}
+label{display:block;font-weight:bold;margin-bottom:9px;color:#345574}
+select{width:100%;padding:12px;border:1px solid #d5e2ef;border-radius:9px;font-size:15px;background:#fbfdff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.card{padding:18px;background:#f2f8fd;border-radius:12px;border:1px solid #e0eaf3}
+.sound{font-size:38px;font-weight:bold;color:#28649b;text-align:center;margin:15px}
+.desc{line-height:1.8;color:#52677d}
+button{border:0;border-radius:9px;padding:12px 18px;font-size:15px;font-weight:bold;cursor:pointer;margin:5px}
+.primary{background:#367db8;color:white}
+.secondary{background:#e8f1fa;color:#315d83}
+button:hover{opacity:.85}
+.question{background:#f5f9fd;padding:18px;border-radius:12px;margin:12px 0}
+.options{display:flex;gap:10px;flex-wrap:wrap}
+.options button{flex:1;min-width:100px}
+#feedback{padding:15px;border-radius:10px;margin-top:15px;background:#f1f7fd;line-height:1.8}
+#progress{font-weight:bold;color:#3975a6}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.container{padding:20px}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>華語發音診斷與練習工具</h1>
+<p>透過 Hanyu Pinyin、發音位置說明與互動測驗，練習辨別容易混淆的華語聲母。</p>
+</header>
+
+<div class="section">
+<label for="pair">選擇練習的聲母</label>
+<select id="pair" onchange="changePair()">
+<option value="b-p">b / p</option>
+<option value="d-t">d / t</option>
+<option value="g-k">g / k</option>
+<option value="z-c">z / c</option>
+<option value="zh-ch">zh / ch</option>
+<option value="j-q">j / q</option>
+<option value="s-sh">s / sh</option>
+</select>
+</div>
+
+<div class="section">
+<h2>一、發音知識</h2>
+<div class="grid">
+<div class="card">
+<div class="sound" id="soundA">b</div>
+<div class="desc" id="descA">雙唇閉合後放開，送氣較弱，屬於不送氣音。</div>
+<button class="secondary" onclick="speakSound(0)">播放練習詞</button>
+</div>
+<div class="card">
+<div class="sound" id="soundB">p</div>
+<div class="desc" id="descB">雙唇閉合後放開，送氣較強，屬於送氣音。</div>
+<button class="secondary" onclick="speakSound(1)">播放練習詞</button>
+</div>
+</div>
+<p class="desc">學習重點：華語部分聲母的主要差異在於送氣與不送氣。可以將手掌放在嘴巴前，感受氣流的差異。</p>
+</div>
+
+<div class="section">
+<h2>二、Minimal Pairs 最小對立詞</h2>
+<div class="card">
+<p id="pairWords">八 bā ／ 趴 pā</p>
+<p class="desc">點選播放，仔細聽兩個詞的發音差異。</p>
+<button class="secondary" onclick="speakWord(0)">播放第一個詞</button>
+<button class="secondary" onclick="speakWord(1)">播放第二個詞</button>
+</div>
+</div>
+
+<div class="section">
+<h2>三、聽辨挑戰</h2>
+<p class="desc">請播放題目，再選擇你聽到的聲母。</p>
+<div class="question">
+<p id="questionNumber">第 1 題</p>
+<button class="primary" onclick="playQuestion()">播放題目</button>
+<p id="progress">目前答對：0 題</p>
+<div class="options">
+<button class="secondary" id="choiceA" onclick="answer(0)">b</button>
+<button class="secondary" id="choiceB" onclick="answer(1)">p</button>
+</div>
+<div id="feedback">請播放題目後作答。</div>
+</div>
+<button class="secondary" onclick="restartQuiz()">重新開始測驗</button>
+</div>
+
+<div class="section">
+<h2>四、學習結果</h2>
+<div class="card">
+<p id="result">完成測驗後，這裡會顯示你的練習結果。</p>
+</div>
+</div>
+</div>
+
+<script>
+const data={
+"b-p":{
+a:"b",b:"p",
+da:"雙唇閉合後放開，送氣較弱，屬於不送氣音。",
+db:"雙唇閉合後放開，送氣較強，屬於送氣音。",
+words:["八 bā","趴 pā"],sounds:["b","p"]
+},
+"d-t":{
+a:"d",b:"t",
+da:"舌尖抵住上齒齦後放開，送氣較弱。",
+db:"舌尖抵住上齒齦後放開，送氣較強。",
+words:["搭 dā","他 tā"],sounds:["d","t"]
+},
+"g-k":{
+a:"g",b:"k",
+da:"舌根抵住軟顎後放開，送氣較弱。",
+db:"舌根抵住軟顎後放開，送氣較強。",
+words:["哥 gē","科 kē"],sounds:["g","k"]
+},
+"z-c":{
+a:"z",b:"c",
+da:"舌尖靠近上齒背，形成塞擦音，送氣較弱。",
+db:"舌尖靠近上齒背，形成塞擦音，送氣較強。",
+words:["資 zī","詞 cí"],sounds:["z","c"]
+},
+"zh-ch":{
+a:"zh",b:"ch",
+da:"舌尖翹起，靠近硬顎前部，送氣較弱。",
+db:"舌尖翹起，靠近硬顎前部，送氣較強。",
+words:["知 zhī","吃 chī"],sounds:["zh","ch"]
+},
+"j-q":{
+a:"j",b:"q",
+da:"舌面前部靠近硬顎，送氣較弱。",
+db:"舌面前部靠近硬顎，送氣較強。",
+words:["雞 jī","七 qī"],sounds:["j","q"]
+},
+"s-sh":{
+a:"s",b:"sh",
+da:"舌尖靠近上齒背，氣流從窄縫通過。",
+db:"舌尖翹起，氣流從舌尖與硬顎間通過。",
+words:["三 sān","山 shān"],sounds:["s","sh"]
+}
+};
+
+let current="b-p";
+let question=0;
+let score=0;
+let total=5;
+let currentAnswer=0;
+let answered=false;
+
+function changePair(){
+current=document.getElementById("pair").value;
+const d=data[current];
+document.getElementById("soundA").textContent=d.a;
+document.getElementById("soundB").textContent=d.b;
+document.getElementById("descA").textContent=d.da;
+document.getElementById("descB").textContent=d.db;
+document.getElementById("pairWords").textContent=d.words.join(" ／ ");
+document.getElementById("choiceA").textContent=d.sounds[0];
+document.getElementById("choiceB").textContent=d.sounds[1];
+restartQuiz();
+}
+
+function speak(text){
+if(!("speechSynthesis" in window)){
+alert("你的瀏覽器不支援語音功能。");
+return;
+}
+speechSynthesis.cancel();
+const u=new SpeechSynthesisUtterance(text);
+u.lang="zh-TW";
+u.rate=0.8;
+speechSynthesis.speak(u);
+}
+
+function speakSound(which){
+speak(data[current].words[which]);
+}
+
+function speakWord(index){
+speak(data[current].words[index]);
+}
+
+function playQuestion(){
+if(question>=total)return;
+const d=data[current];
+currentAnswer=Math.random()<0.5?0:1;
+answered=false;
+document.getElementById("feedback").textContent="請仔細聆聽，再選擇答案。";
+speak(d.words[currentAnswer]);
+}
+
+function answer(choice){
+if(question>=total){
+document.getElementById("feedback").textContent="測驗已結束，請重新開始。";
+return;
+}
+if(answered){
+document.getElementById("feedback").textContent="本題已作答，請播放下一題。";
+return;
+}
+answered=true;
+if(choice===currentAnswer){
+score++;
+document.getElementById("feedback").textContent="答對了！繼續保持，請播放下一題。";
+}else{
+document.getElementById("feedback").textContent="再接再厲！正確答案是 "+data[current].sounds[currentAnswer]+"。";
+}
+question++;
+document.getElementById("progress").textContent="目前答對："+score+" 題／已作答："+question+" 題";
+if(question>=total){
+document.getElementById("questionNumber").textContent="測驗完成";
+document.getElementById("result").textContent="測驗完成！你答對 "+score+" / "+total+" 題。"+(score>=4?"表現很好！":"建議重新練習發音知識與最小對立詞。");
+}else{
+document.getElementById("questionNumber").textContent="第 "+(question+1)+" 題";
+}
+}
+
+function restartQuiz(){
+question=0;
+score=0;
+answered=false;
+document.getElementById("questionNumber").textContent="第 1 題";
+document.getElementById("progress").textContent="目前答對：0 題";
+document.getElementById("feedback").textContent="請播放題目後作答。";
+document.getElementById("result").textContent="完成測驗後，這裡會顯示你的練習結果。";
+}
+
+changePair();
+</script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 華語教學輔助平台</title>
+
+<style>
+*{
+ box-sizing:border-box;
+}
+
+body{
+ margin:0;
+ font-family:"Microsoft JhengHei",sans-serif;
+ background:#f2f7fa;
+ color:#263b49;
+ line-height:1.7;
+}
+
+header{
+ background:linear-gradient(135deg,#315f7b,#78aabd);
+ color:white;
+ text-align:center;
+ padding:65px 20px;
+}
+
+header h1{
+ font-size:34px;
+ margin:0 0 12px;
+}
+
+header p{
+ font-size:17px;
+ margin:0;
+}
+
+.container{
+ max-width:1100px;
+ margin:40px auto;
+ padding:0 20px;
+}
+
+.intro{
+ text-align:center;
+ margin-bottom:35px;
+}
+
+.intro h2{
+ color:#315f7b;
+ font-size:25px;
+}
+
+.intro p{
+ color:#718491;
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:20px;
+}
+
+.card{
+ display:block;
+ text-decoration:none;
+ color:#263b49;
+ background:white;
+ padding:25px;
+ border-radius:15px;
+ border:1px solid #e0eaf0;
+ box-shadow:0 5px 18px #24445a10;
+ transition:.2s;
+}
+
+.card:hover{
+ transform:translateY(-5px);
+ box-shadow:0 10px 25px #24445a20;
+ border-color:#8bb9c9;
+}
+
+.number{
+ color:#79a9bb;
+ font-size:14px;
+ font-weight:bold;
+}
+
+.card h3{
+ color:#315f7b;
+ margin:7px 0;
+}
+
+.card p{
+ font-size:14px;
+ color:#718491;
+ margin:0;
+}
+
+.arrow{
+ display:inline-block;
+ margin-top:15px;
+ color:#477e9e;
+ font-weight:bold;
+}
+
+footer{
+ text-align:center;
+ padding:30px 15px;
+ color:#718491;
+ font-size:13px;
+}
+
+@media(max-width:650px){
+ header{
+  padding:45px 15px;
+ }
+ header h1{
+  font-size:26px;
+ }
+ .grid{
+  grid-template-columns:1fr;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>AI 華語教學輔助平台</h1>
+ <p>結合人工智慧與數位工具，提升華語教學設計與學習效率。</p>
+</header>
+
+<main class="container">
+
+ <section class="intro">
+  <h2>教學工具總覽</h2>
+  <p>請選擇下方工具，開始規劃華語課程與教學活動。</p>
+ </section>
+
+ <section class="grid">
+
+  <a class="card" href="./01-vocabulary/index.html">
+   <span class="number">TOOL 01</span>
+   <h3>生詞簡報提示詞生成器</h3>
+   <p>輸入華語生詞與學生程度，整理生詞教學簡報的 AI 提示詞。</p>
+   <span class="arrow">進入工具 →</span>
+  </a>
+
+  <a class="card" href="./02-grammar/index.html">
+   <span class="number">TOOL 02</span>
+   <h3>語法點簡報提示詞生成器</h3>
+   <p>依照語法重點與教學階段，規劃語法簡報內容。</p>
+   <span class="arrow">進入工具 →</span>
+  </a>
+
+  <a class="card" href="./03-image-video/index.html">
+   <span class="number">TOOL 03</span>
+   <h3>生詞視覺生成器</h3>
+   <p>設計生詞圖片或影片的 AI 提示詞，輔助詞義理解。</p>
+   <span class="arrow">進入工具 →</span>
+  </a>
+
+  <a class="card" href="./04-textbook/index.html">
+   <span class="number">TOOL 04</span>
+   <h3>華語教材比對資料庫</h3>
+   <p>整理不同教材的程度、生詞、語法及內容特色。</p>
+   <span class="arrow">進入工具 →</span>
+  </a>
+
+  <a class="card" href="./05-information-gap/index.html">
+   <span class="number">TOOL 05</span>
+   <h3>Information Gap 工作單生成器</h3>
+   <p>規劃資訊差活動，促進學生互動與溝通練習。</p>
+   <span class="arrow">進入工具 →</span>
+  </a>
+
+  <a class="card" href="./06-pronunciation/index.html">
+   <span class="number">TOOL 06</span>
+   <h3>華語發音聽辨練習工具</h3>
+   <p>透過 Hanyu Pinyin 與聽辨測驗，練習華語聲母區辨。</p>
+   <span class="arrow">進入工具 →</span>
+  </a>
+
+  <a class="card" href="./07-character/index.html">
+   <span class="number">TOOL 07</span>
+   <h3>漢字教學與練習工具</h3>
+   <p>建立漢字學習卡、產生練習題及進行漢字辨識測驗。</p>
+   <span class="arrow">進入工具 →</span>
+  </a>
+
+  <a class="card" href="./08-homepage/index.html">
+   <span class="number">TOOL 08</span>
+   <h3>課堂活動與教學流程設計器</h3>
+   <p>依照教學目標、學生程度及課程時間，規劃完整教學流程。</p>
+   <span class="arrow">進入工具 →</span>
+  </a>
+
+ </section>
+
+</main>
+
+<footer>
+ AI 華語教學輔助平台｜Chinese Language Teaching Tools
+</footer>
+
+</body>
+</html>

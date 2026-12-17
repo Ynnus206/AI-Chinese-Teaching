@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語教材比對資料庫</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:30px 15px;
+ font-family:"Microsoft JhengHei",sans-serif;
+ background:linear-gradient(135deg,#eaf5ff,#f5f8ff);
+ color:#26364a;
+}
+.container{
+ max-width:1000px;margin:auto;padding:30px;
+ background:white;border-radius:20px;
+ box-shadow:0 8px 30px rgba(60,100,150,.12);
+}
+header{text-align:center;margin-bottom:28px}
+h1{color:#28649b}
+header p{color:#718096;line-height:1.7}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.section{margin:20px 0}
+.book{
+ background:#f5f9fd;padding:20px;border-radius:13px;
+ border:1px solid #e0eaf3;
+}
+h2{font-size:19px;color:#3975a6}
+label{display:block;font-weight:bold;margin:13px 0 7px;color:#345574}
+input,select,textarea{
+ width:100%;padding:11px;border:1px solid #d5e2ef;
+ border-radius:8px;font-size:14px;font-family:inherit;
+ background:white;
+}
+textarea{min-height:75px;resize:vertical}
+button{
+ border:0;border-radius:9px;padding:13px 20px;
+ font-size:15px;font-weight:bold;cursor:pointer;margin:5px 5px 5px 0;
+}
+.primary{background:#367db8;color:white}
+.secondary{background:#e8f1fa;color:#315d83}
+button:hover{opacity:.85}
+#output{min-height:320px;background:#f7faff;line-height:1.8}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{border:1px solid #dce7f0;padding:12px;text-align:left;vertical-align:top}
+th{background:#eaf3fb;color:#345574}
+td{background:#fff}
+.hint{font-size:13px;color:#8191a2}
+@media(max-width:700px){
+ .grid{grid-template-columns:1fr}
+ .container{padding:20px}
+ table{font-size:13px}
+ th,td{padding:8px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>華語教材比對資料庫</h1>
+<p>比較不同華語教材的內容、程度與教學特色，協助教師進行教材選擇與課程規劃。</p>
+</header>
+
+<div class="grid">
+<div class="book">
+<h2>教材 A</h2>
+<label for="nameA">教材名稱</label>
+<input id="nameA" placeholder="例如：當代中文課程">
+
+<label for="levelA">適用程度</label>
+<select id="levelA">
+<option>A1 初級</option><option>A2 初級</option>
+<option>B1 中級</option><option>B2 中高級</option>
+<option>C1 高級</option>
+</select>
+
+<label for="topicA">課文主題</label>
+<textarea id="topicA" placeholder="例如：自我介紹、日常生活"></textarea>
+
+<label for="vocabA">生詞內容</label>
+<textarea id="vocabA" placeholder="例如：學校、朋友、工作、生活"></textarea>
+
+<label for="grammarA">語法重點</label>
+<textarea id="grammarA" placeholder="例如：是、在、有、了"></textarea>
+
+<label for="featureA">教材特色</label>
+<textarea id="featureA" placeholder="例如：生活化對話、圖片豐富"></textarea>
+</div>
+
+<div class="book">
+<h2>教材 B</h2>
+<label for="nameB">教材名稱</label>
+<input id="nameB" placeholder="例如：新版實用視聽華語">
+
+<label for="levelB">適用程度</label>
+<select id="levelB">
+<option>A1 初級</option><option selected>A2 初級</option>
+<option>B1 中級</option><option>B2 中高級</option>
+<option>C1 高級</option>
+</select>
+
+<label for="topicB">課文主題</label>
+<textarea id="topicB" placeholder="例如：購物、交通、飲食"></textarea>
+
+<label for="vocabB">生詞內容</label>
+<textarea id="vocabB" placeholder="例如：商店、價格、交通、食物"></textarea>
+
+<label for="grammarB">語法重點</label>
+<textarea id="grammarB" placeholder="例如：比較句、因為……所以……"></textarea>
+
+<label for="featureB">教材特色</label>
+<textarea id="featureB" placeholder="例如：重視聽說訓練、情境練習"></textarea>
+</div>
+</div>
+
+<div class="section">
+<label for="focus">比較重點</label>
+<select id="focus">
+<option>全面比較</option>
+<option>生詞與詞彙難度</option>
+<option>語法與句型安排</option>
+<option>課文主題與生活實用性</option>
+<option>教學活動與學習者需求</option>
+</select>
+</div>
+
+<div class="section">
+<button class="primary" onclick="compare()">開始教材比對</button>
+<button class="secondary" onclick="resetAll()">清除資料</button>
+</div>
+
+<div class="section">
+<h2>教材比較結果</h2>
+<div id="tableResult"></div>
+<label for="output">教師分析與教學建議</label>
+<textarea id="output" placeholder="比較結果會顯示在這裡。"></textarea>
+<p class="hint">本工具依照使用者輸入的資料進行整理，不會自動查證教材原文。請以實際教材內容為準。</p>
+</div>
+
+<button class="primary" onclick="copyText()">複製比較結果</button>
+<button class="secondary" onclick="downloadText()">下載 TXT</button>
+</div>
+
+<script>
+function val(id){
+ return document.getElementById(id).value.trim() || "未提供";
+}
+
+function compare(){
+ const A={
+ name:val("nameA"),level:val("levelA"),topic:val("topicA"),
+ vocab:val("vocabA"),grammar:val("grammarA"),feature:val("featureA")
+ };
+ const B={
+ name:val("nameB"),level:val("levelB"),topic:val("topicB"),
+ vocab:val("vocabB"),grammar:val("grammarB"),feature:val("featureB")
+ };
+ if(A.name==="未提供" || B.name==="未提供"){
+  alert("請至少填寫兩本教材的名稱！");
+  return;
+ }
+
+ const focus=val("focus");
+ const rows=[
+  ["教材名稱",A.name,B.name],
+  ["適用程度",A.level,B.level],
+  ["課文主題",A.topic,B.topic],
+  ["生詞內容",A.vocab,B.vocab],
+  ["語法重點",A.grammar,B.grammar],
+  ["教材特色",A.feature,B.feature]
+ ];
+
+ let html="<table><tr><th>比較項目</th><th>教材 A</th><th>教材 B</th></tr>";
+ rows.forEach(r=>{
+  html+=`<tr><th>${escapeHTML(r[0])}</th><td>${escapeHTML(r[1])}</td><td>${escapeHTML(r[2])}</td></tr>`;
+ });
+ html+="</table>";
+ document.getElementById("tableResult").innerHTML=html;
+
+ const report=`華語教材比較分析
+
+比較重點：${focus}
+
+一、教材基本資料
+教材 A：${A.name}
+適用程度：${A.level}
+教材 B：${B.name}
+適用程度：${B.level}
+
+二、教材內容比較
+
+【課文主題】
+教材 A：${A.topic}
+教材 B：${B.topic}
+
+【生詞內容】
+教材 A：${A.vocab}
+教材 B：${B.vocab}
+
+【語法重點】
+教材 A：${A.grammar}
+教材 B：${B.grammar}
+
+【教材特色】
+教材 A：${A.feature}
+教材 B：${B.feature}
+
+三、分析與教學建議
+請教師依照以上資料，進一步觀察兩本教材在${focus}方面的異同。
+建議考量學習者的程度、母語背景、學習目標及課堂時間，再決定教材的使用方式。
+
+注意：以上內容是根據使用者提供的資料整理，未提供的資訊不代表教材沒有相關內容。`;
+
+ document.getElementById("output").value=report;
+}
+
+function escapeHTML(str){
+ return str.replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function copyText(){
+ const table=document.getElementById("tableResult").innerText;
+ const output=document.getElementById("output").value;
+ if(!output.trim()){alert("請先進行教材比對！");return;}
+ const content=table+"\n\n"+output;
+ const area=document.createElement("textarea");
+ area.value=content;
+ document.body.appendChild(area);
+ area.select();
+ document.execCommand("copy");
+ area.remove();
+ alert("比較結果已複製！");
+}
+
+function downloadText(){
+ const table=document.getElementById("tableResult").innerText;
+ const output=document.getElementById("output").value;
+ if(!output.trim()){alert("請先進行教材比對！");return;}
+ const blob=new Blob([table+"\n\n"+output],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="華語教材比較結果.txt";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function resetAll(){
+ ["nameA","topicA","vocabA","grammarA","featureA",
+ "nameB","topicB","vocabB","grammarB","featureB","output","tableResult"]
+ .forEach(id=>document.getElementById(id).value!==undefined?
+ document.getElementById(id).value="":
+ document.getElementById(id).innerHTML="");
+ document.getElementById("levelA").selectedIndex=0;
+ document.getElementById("levelB").selectedIndex=1;
+ document.getElementById("focus").selectedIndex=0;
+}
+</script>
+</body>
+</html>

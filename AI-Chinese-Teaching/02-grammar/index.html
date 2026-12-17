@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 華語語法簡報生成器</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:"Microsoft JhengHei",sans-serif;
+  background:linear-gradient(135deg,#eaf5ff,#f5f8ff);
+  color:#26364a;
+  padding:30px 15px;
+}
+.container{
+  max-width:900px;
+  margin:auto;
+  background:white;
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 8px 30px rgba(60,100,150,.12);
+}
+header{text-align:center;margin-bottom:28px}
+header h1{color:#28649b;margin-bottom:10px}
+header p{color:#718096;line-height:1.7}
+.section{margin:22px 0}
+label{
+  display:block;
+  font-weight:bold;
+  margin-bottom:9px;
+  color:#345574;
+}
+input,select,textarea{
+  width:100%;
+  padding:12px;
+  border:1px solid #d5e2ef;
+  border-radius:9px;
+  font-size:15px;
+  font-family:inherit;
+  background:#fbfdff;
+}
+textarea{min-height:90px;resize:vertical}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+.stages{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.stage{
+  background:#f1f7fd;
+  padding:13px;
+  border-radius:10px;
+  font-size:14px;
+}
+.stage input{width:auto;margin-right:7px}
+button{
+  border:0;
+  border-radius:9px;
+  padding:13px 20px;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+  margin:5px 5px 5px 0;
+}
+.primary{background:#367db8;color:white}
+.secondary{background:#e8f1fa;color:#315d83}
+button:hover{opacity:.85}
+#output{
+  min-height:300px;
+  background:#f7faff;
+  line-height:1.8;
+}
+.hint{font-size:13px;color:#8191a2;margin-top:6px}
+@media(max-width:600px){
+  .grid,.stages{grid-template-columns:1fr}
+  .container{padding:20px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>AI 華語語法簡報生成器</h1>
+<p>輸入語法點與課程需求，快速產生適合華語學習者的教學簡報提示詞。</p>
+</header>
+
+<div class="grid">
+<div class="section">
+<label for="grammar">教學語法點 *</label>
+<input id="grammar" placeholder="例如：因為……所以……">
+</div>
+<div class="section">
+<label for="level">學習者程度</label>
+<select id="level">
+<option>A1 初級</option>
+<option selected>A2 初級</option>
+<option>B1 中級</option>
+<option>B2 中高級</option>
+</select>
+</div>
+<div class="section">
+<label for="learner">學習者對象</label>
+<select id="learner">
+<option>兒童</option>
+<option selected>大學生</option>
+<option>成人</option>
+<option>日籍學習者</option>
+<option>其他語言背景學習者</option>
+</select>
+</div>
+<div class="section">
+<label for="duration">教學時間</label>
+<select id="duration">
+<option>10 分鐘</option>
+<option selected>20 分鐘</option>
+<option>30 分鐘</option>
+<option>50 分鐘</option>
+<option>60 分鐘</option>
+</select>
+</div>
+</div>
+
+<div class="section">
+<label for="structure">課本例句或指定教材</label>
+<textarea id="structure" placeholder="例如：因為今天下雨，所以我不去公園。"></textarea>
+</div>
+
+<div class="section">
+<label>簡報教學階段</label>
+<div class="stages">
+<label class="stage"><input type="checkbox" name="stage" value="呈現語法點與基本句型" checked>呈現：介紹語法點</label>
+<label class="stage"><input type="checkbox" name="stage" value="引導學生理解語法的意思與使用情境" checked>引導理解：說明語意</label>
+<label class="stage"><input type="checkbox" name="stage" value="操練：提供替換練習、選擇題及填空題" checked>操練：句型練習</label>
+<label class="stage"><input type="checkbox" name="stage" value="應用：設計生活情境與對話活動" checked>應用：情境活動</label>
+<label class="stage"><input type="checkbox" name="stage" value="延伸：比較相似語法並整理常見錯誤" checked>延伸：比較與統整</label>
+</div>
+</div>
+
+<div class="section">
+<label for="needs">其他教學需求</label>
+<textarea id="needs" placeholder="例如：需要中日文對比、常見錯誤分析、圖片輔助或互動活動。"></textarea>
+</div>
+
+<div class="section">
+<button class="primary" onclick="generate()">生成教學提示詞</button>
+<button class="secondary" onclick="resetAll()">重新設定</button>
+</div>
+
+<div class="section">
+<label for="output">生成結果</label>
+<textarea id="output" placeholder="按下「生成教學提示詞」後，內容會出現在這裡。"></textarea>
+<div class="hint">生成的是可複製使用的 AI 提示詞，可貼到 ChatGPT 等工具中產生教學簡報。</div>
+</div>
+
+<button class="primary" onclick="copyText()">複製提示詞</button>
+<button class="secondary" onclick="downloadText()">下載 TXT</button>
+</div>
+
+<script>
+function generate(){
+ const grammar=document.getElementById("grammar").value.trim();
+ const level=document.getElementById("level").value;
+ const learner=document.getElementById("learner").value;
+ const duration=document.getElementById("duration").value;
+ const structure=document.getElementById("structure").value.trim();
+ const needs=document.getElementById("needs").value.trim();
+ const stages=[...document.querySelectorAll('input[name="stage"]:checked')]
+   .map(x=>"- "+x.value).join("\n");
+
+ if(!grammar){
+   alert("請先輸入要教學的語法點！");
+   return;
+ }
+
+ const prompt=`你是一位專業的華語教師與教學簡報設計者。
+
+請針對以下語法點，設計一份適合華語學習者的教學簡報。
+
+【教學基本資料】
+語法點：${grammar}
+學習者程度：${level}
+學習者對象：${learner}
+教學時間：${duration}
+
+【課本例句或指定教材】
+${structure || "請自行設計符合學習者程度的生活化例句。"}
+
+【教學階段】
+${stages || "請依照語法難度安排合適的教學流程。"}
+
+【其他需求】
+${needs || "使用簡單、清楚的語言，並提供生活化例句。"}
+
+【簡報設計要求】
+1. 先說明語法的意思、句型結構及使用情境。
+2. 每個語法重點都要搭配正確、自然的例句。
+3. 使用表格或視覺化方式呈現句型結構。
+4. 提供容易理解的引導問題，幫助學生自行理解語法。
+5. 設計由簡單到複雜的操練活動。
+6. 加入生活情境，讓學生能實際使用語法。
+7. 補充學習者容易犯的錯誤及修正方式。
+8. 每張投影片內容要精簡，避免文字過多。
+9. 請提供每張投影片的標題、內容、例句及教師引導方式。
+10. 最後安排簡短的學習檢核，確認學生是否理解。
+
+請依照以上條件，產生一份完整、有教學順序且適合實際課堂使用的華語語法教學簡報。`;
+
+ document.getElementById("output").value=prompt;
+}
+
+function copyText(){
+ const output=document.getElementById("output");
+ if(!output.value.trim()){
+   alert("請先生成提示詞！");
+   return;
+ }
+ output.select();
+ document.execCommand("copy");
+ alert("提示詞已複製！");
+}
+
+function downloadText(){
+ const content=document.getElementById("output").value;
+ if(!content.trim()){
+   alert("請先生成提示詞！");
+   return;
+ }
+ const blob=new Blob([content],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="華語語法簡報提示詞.txt";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function resetAll(){
+ document.getElementById("grammar").value="";
+ document.getElementById("level").value="A2 初級";
+ document.getElementById("learner").value="大學生";
+ document.getElementById("duration").value="20 分鐘";
+ document.getElementById("structure").value="";
+ document.getElementById("needs").value="";
+ document.querySelectorAll('input[name="stage"]').forEach(x=>x.checked=true);
+ document.getElementById("output").value="";
+}
+</script>
+</body>
+</html>
